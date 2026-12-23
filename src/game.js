@@ -250,7 +250,7 @@ function finish(escaped){
   if(state.ended)return;state.ended=true;state.paused=true;
   $('hud').classList.add('hidden');$('ending-screen').classList.remove('hidden');
   $('ending-title').textContent=escaped?'THE QUIET BELOW':'THE RECORDING ENDS';
-  $('ending-copy').textContent=escaped?'The outer door opens onto a cold, empty morning. Behind you, somewhere beneath the concrete, the generator keeps running. You leave the access card in the lock. You do not look back.\n\nFIELD RECORDING 07 — COMPLETE':'The signal cuts out. The facility returns to its low electrical hum. Somewhere, a door unlocks by itself.';
+  $('ending-copy').textContent=escaped?(state.foundRecording?'The outer door opens onto a cold, empty morning. The recording follows you into the silence: the thing in the corridor was guarding the deeper levels, not hunting you. You finally understand why the knocking always came from beneath the floor.\n\nFIELD RECORDING 07 — COMPLETE':'The outer door opens onto a cold, empty morning. Behind you, somewhere beneath the concrete, the generator keeps running. You leave the access card in the lock. You do not look back.\n\nFIELD RECORDING 07 — COMPLETE'):'The signal cuts out. The facility returns to its low electrical hum. Somewhere, a door unlocks by itself.';
   tone(escaped?440:72,1.2,'sine',.08);
 }
 function updateExit(){
