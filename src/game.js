@@ -112,11 +112,11 @@ function createWorld(){
   propDesk(-10,8);box('tool cabinet',-12.8,1.3,11.4,1.1,2.6,.8,mats.metal);
   for(let i=0;i<4;i++)box('drawer',-12.8,.55+i*.48,10.97, .85,.36,.05,mats.dark);
   const fuse=cylinder(-9.3,1.28,7.7,.14,.42,mats.yellow,8);fuse.rotation.z=Math.PI/2;
-  addInteractable(fuse,'TAKE CERAMIC FUSE',()=>{if(!state.hasFuse){state.hasFuse=true;scene.remove(fuse);updateInventory();notify('A ceramic fuse. Still intact.');}});
+  addInteractable(fuse,'TAKE CERAMIC FUSE',()=>{if(!state.hasFuse){state.hasFuse=true;scene.remove(fuse);interactables.splice(interactables.indexOf(fuse),1);updateInventory();notify('A ceramic fuse. Still intact.');}});
   // Archive desk and keycard.
   propDesk(10,7);box('shelf',12.6,1.7,10.5,.5,3.4,4,mats.metal);
   const card=box('access card',9.5,1.2,6.75,.36,.045,.55,mats.white,false);
-  addInteractable(card,'TAKE ACCESS CARD',()=>{if(!state.hasCard){state.hasCard=true;scene.remove(card);updateInventory();notify('ACCESS CARD RECOVERED.');}});
+  addInteractable(card,'TAKE ACCESS CARD',()=>{if(!state.hasCard){state.hasCard=true;scene.remove(card);interactables.splice(interactables.indexOf(card),1);updateInventory();notify('ACCESS CARD RECOVERED.');}});
   // Readable memo.
   const memo=box('memo',10.65,1.16,7.2,.5,.025,.35,mats.paper,false);
   addInteractable(memo,'READ HANDWRITTEN NOTE',()=>openNote('SHIFT NOTE — 02:14','If you are reading this, the night crew has already left.\n\nThe auxiliary generator is in the west service room. It needs a ceramic fuse. The exit lock still accepts the old blue access cards.\n\nDo not follow the knocking. The pipes do not knock back.')); 
