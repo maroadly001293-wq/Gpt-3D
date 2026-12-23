@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="Gpt-3D — a first-person atmospheric exploration thriller.">
+  <title>Gpt-3D — THE QUIET BELOW</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Gpt-3D game view"></canvas>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+    <section id="title-screen" class="screen">
+      <div class="title-mark">G P T <span>—</span> 3 D</div>
+      <div class="title-rule"></div>
+      <p class="eyebrow">AN INTERACTIVE FIRST-PERSON EXPERIENCE</p>
+      <h1>THE QUIET<br><em>BELOW</em></h1>
+      <p class="title-copy">Some places remember the people who left.</p>
+      <button id="start-button" class="primary-button">BEGIN DESCENT <span>↘</span></button>
+      <div class="title-foot"><span>CHAPTER 01</span><span>FIELD RECORDING / 07</span></div>
+    </section>
+    <section id="pause-screen" class="screen hidden">
+      <p class="eyebrow">FIELD RECORDING / 07</p><h2>PAUSED</h2>
+      <button id="resume-button" class="primary-button">RETURN</button>
+      <button id="restart-button" class="text-button">RESTART DESCENT</button>
+    </section>
+    <section id="ending-screen" class="screen hidden">
+      <p class="eyebrow">RECORDING COMPLETE</p><h2 id="ending-title">THE QUIET BELOW</h2>
+      <p id="ending-copy"></p>
+      <button id="ending-restart" class="primary-button">PLAY AGAIN</button>
+      <div class="title-foot"><span>END OF RECORDING</span><span>GPT—3D</span></div>
+    </section>
+    <div id="hud" class="hidden">
+      <div class="hud-top"><span class="hud-brand">GPT—3D <i>/</i> FIELD 07</span><span id="objective">FIND A WAY OUT</span></div>
+      <div class="crosshair"><i></i><b></b></div>
+      <div id="prompt" class="prompt"></div>
+      <div class="hud-bottom"><div><span class="hud-label">CARRYING</span><strong id="inventory">EMPTY</strong></div><div class="signal"><span class="hud-label">SIGNAL</span><strong id="signal-value">WEAK</strong></div></div>
+      <div id="message" class="message"></div>
+      <div id="mobile-controls" class="hidden">
+        <div id="move-pad" class="move-pad"><span></span></div>
+        <div id="look-pad" class="look-pad"></div>
+        <button id="interact-mobile" class="mobile-action">USE</button>
+        <button id="lamp-mobile" class="mobile-action lamp-action">LAMP</button>
+      </div>
+    </div>
+    <div id="note-modal" class="modal hidden"><div class="note-card"><span class="eyebrow">RECOVERED NOTE</span><h3 id="note-title"></h3><p id="note-body"></p><button id="close-note" class="primary-button">CLOSE</button></div></div>
+    <div id="loading" class="loading"><span>GPT—3D</span><div class="load-line"><i></i></div><small>BUILDING THE DESCENT</small></div>
+  </div>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
