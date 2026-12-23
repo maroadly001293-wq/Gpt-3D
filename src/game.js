@@ -98,7 +98,7 @@ function createWorld(){
   floor(-10,-9,8,10);wall(-14,-9,.35,5,10);wall(-10,-14,8,5,.35);wall(-10,-4,8,5,.35);wall(-6,-12.25,.35,5,3.5);wall(-6,-5.75,.35,5,3.5);
   floor(10,-9,8,10);wall(14,-9,.35,5,10);wall(10,-14,8,5,.35);wall(10,-4,8,5,.35);wall(6,-12.25,.35,5,3.5);wall(6,-5.75,.35,5,3.5);
   // A sealed exit vestibule.
-  floor(0,-20,12,8,mats.tile);wall(-6,-20,.35,5,8,mats.wall2);wall(6,-20,.35,5,8,mats.wall2);
+  floor(0,-20,12,8,mats.tile);floor(0,-29,12,10,mats.floor);wall(-6,-20,.35,5,8,mats.wall2);wall(6,-20,.35,5,8,mats.wall2);wall(-6,-29,.35,5,10,mats.wall2);wall(6,-29,.35,5,10,mats.wall2);addLightFixture(0,-28,0xcbd5cf,false);
   // ceiling beams and floor details.
   for(let z=-22;z<=22;z+=4){box('beam',0,4.92,z,11.7,.18,.22,mats.metal,false);addLightFixture(0,z,z%8===0?0xd5d9ce:0xb5c0c0,z===8||z===-4);}
   for(let z=-22;z<=22;z+=2){box('floor seam',0,.006,z,11.8,.012,.025,mats.dark,false,false);}
@@ -142,7 +142,7 @@ function createWorld(){
   addInteractable(exitPanel,'UNLOCK EXIT',()=>{
     if(!state.hasCard){notify('ACCESS DENIED. CARD REQUIRED.');return;}
     if(!state.power){notify('LOCK HAS NO POWER. RESTORE AUXILIARY POWER.');return;}
-    state.doorOpen=true;scene.remove(door);notify('BULKHEAD RELEASED. MOVE.');updateObjective();
+    state.doorOpen=true;scene.remove(door);for(let i=colliders.length-1;i>=0;i--){const c=colliders[i];if(c.minX < -2.29 && c.maxX > 2.29 && c.minZ < -23.5 && c.maxZ > -24)colliders.splice(i,1);}notify('BULKHEAD RELEASED. MOVE.');updateObjective();
   });
   const exitTrigger=box('exit trigger',0,1,-25,5,2,1,mats.dark,false,false);exitTrigger.visible=false;
   state.exitTrigger=exitTrigger;
