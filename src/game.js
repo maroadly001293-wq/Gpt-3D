@@ -162,7 +162,7 @@ function createCreature(){
 }
 function updateInventory(){$('inventory').textContent=[state.hasFuse?'FUSE':'',state.hasCard?'ACCESS CARD':''].filter(Boolean).join(' / ')||'EMPTY';}
 function updateObjective(){
-  const t=state.doorOpen?'REACH THE OPEN BULKHEAD':state.power?'FIND THE EXIT — THE LOCK IS LIVE':state.hasFuse?'INSTALL THE FUSE IN THE WEST SERVICE ROOM':state.hasCard?'FIND THE AUXILIARY GENERATOR':'SEARCH THE ARCHIVE FOR AN ACCESS CARD';
+  const t=state.doorOpen?'REACH THE OPEN BULKHEAD':!state.hasCard?'SEARCH THE ARCHIVE FOR AN ACCESS CARD':!state.hasFuse?'FIND THE CERAMIC FUSE IN MAINTENANCE':!state.power?'INSTALL THE FUSE IN THE WEST SERVICE ROOM':'UNLOCK THE EXIT BULKHEAD';
   $('objective').textContent=t;
 }
 let audioCtx=null,master=null,ambientOsc=null;
