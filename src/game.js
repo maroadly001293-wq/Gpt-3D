@@ -88,15 +88,15 @@ function createWorld(){
   // Main facility: a long central spine with connected work rooms.
   floor(0,0,12,48,mats.tile);
   wall(-6,0,.35,5,48,mats.wall2);wall(6,0,.35,5,48,mats.wall2);
-  wall(0,-24,12,5,.35,mats.wall2);
+  wall(-4.65,-24,2.7,5,.35,mats.wall2);wall(4.65,-24,2.7,5,.35,mats.wall2);
   // Entrance bulkhead and corridor dividers with wide openings.
   wall(-4.65,15,2.7,5,.35);wall(4.65,15,2.7,5,.35);
   wall(-4.65,-14,2.7,5,.35);wall(4.65,-14,2.7,5,.35);
   // Side rooms: workshop (left), records (right), generator chamber (left), observation (right).
   floor(-10,8,8,13);wall(-14,8,.35,5,13);wall(-6,4.4,.35,5,5.8);wall(-6,11.6,.35,5,5.8);wall(-10,1.5,8,5,.35);wall(-10,14.5,8,5,.35);
   floor(10,7,8,14);wall(14,7,.35,5,14);wall(6,3.5,.35,5,7);wall(6,10.5,.35,5,7);wall(10,0,8,5,.35);wall(10,14,8,5,.35);
-  floor(-10,-9,8,10);wall(-14,-9,.35,5,10);wall(-10,-14,8,5,.35);wall(-10,-4,8,5,.35);wall(-6,-9,.35,5,10);
-  floor(10,-9,8,10);wall(14,-9,.35,5,10);wall(10,-14,8,5,.35);wall(10,-4,8,5,.35);wall(6,-9,.35,5,10);
+  floor(-10,-9,8,10);wall(-14,-9,.35,5,10);wall(-10,-14,8,5,.35);wall(-10,-4,8,5,.35);wall(-6,-12.25,.35,5,3.5);wall(-6,-5.75,.35,5,3.5);
+  floor(10,-9,8,10);wall(14,-9,.35,5,10);wall(10,-14,8,5,.35);wall(10,-4,8,5,.35);wall(6,-12.25,.35,5,3.5);wall(6,-5.75,.35,5,3.5);
   // A sealed exit vestibule.
   floor(0,-20,12,8,mats.tile);wall(-6,-20,.35,5,8,mats.wall2);wall(6,-20,.35,5,8,mats.wall2);
   // ceiling beams and floor details.
