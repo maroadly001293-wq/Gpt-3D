@@ -86,19 +86,19 @@ function createWorld(){
   scene.add(new THREE.HemisphereLight(0x82909a,0x171614,.42));
   const main=new THREE.DirectionalLight(0x9ba5a3,.34);main.position.set(-8,14,6);main.castShadow=true;main.shadow.mapSize.set(1024,1024);scene.add(main);
   // Main facility: a long central spine with connected work rooms.
-  floor(0,0,12,48,mats.tile);
+  floor(0,0,12,48,mats.tile);box('main ceiling',0,5.08,0,12,.22,48,mats.dark,false,false);
   wall(-6,0,.35,5,48,mats.wall2);wall(6,0,.35,5,48,mats.wall2);
   wall(-4.65,-24,2.7,5,.35,mats.wall2);wall(4.65,-24,2.7,5,.35,mats.wall2);
   // Entrance bulkhead and corridor dividers with wide openings.
   wall(-4.65,15,2.7,5,.35);wall(4.65,15,2.7,5,.35);
   wall(-4.65,-14,2.7,5,.35);wall(4.65,-14,2.7,5,.35);
   // Side rooms: workshop (left), records (right), generator chamber (left), observation (right).
-  floor(-10,8,8,13);wall(-14,8,.35,5,13);wall(-6,4.4,.35,5,5.8);wall(-6,11.6,.35,5,5.8);wall(-10,1.5,8,5,.35);wall(-10,14.5,8,5,.35);
-  floor(10,7,8,14);wall(14,7,.35,5,14);wall(6,3.5,.35,5,7);wall(6,10.5,.35,5,7);wall(10,0,8,5,.35);wall(10,14,8,5,.35);
-  floor(-10,-9,8,10);wall(-14,-9,.35,5,10);wall(-10,-14,8,5,.35);wall(-10,-4,8,5,.35);wall(-6,-12.25,.35,5,3.5);wall(-6,-5.75,.35,5,3.5);
-  floor(10,-9,8,10);wall(14,-9,.35,5,10);wall(10,-14,8,5,.35);wall(10,-4,8,5,.35);wall(6,-12.25,.35,5,3.5);wall(6,-5.75,.35,5,3.5);
+  floor(-10,8,8,13);box('maintenance ceiling',-10,5.08,8,8,.22,13,mats.dark,false,false);wall(-14,8,.35,5,13);wall(-6,4.4,.35,5,5.8);wall(-6,11.6,.35,5,5.8);wall(-10,1.5,8,5,.35);wall(-10,14.5,8,5,.35);
+  floor(10,7,8,14);box('archive ceiling',10,5.08,7,8,.22,14,mats.dark,false,false);wall(14,7,.35,5,14);wall(6,3.5,.35,5,7);wall(6,10.5,.35,5,7);wall(10,0,8,5,.35);wall(10,14,8,5,.35);
+  floor(-10,-9,8,10);box('generator ceiling',-10,5.08,-9,8,.22,10,mats.dark,false,false);wall(-14,-9,.35,5,10);wall(-10,-14,8,5,.35);wall(-10,-4,8,5,.35);wall(-6,-12.25,.35,5,3.5);wall(-6,-5.75,.35,5,3.5);
+  floor(10,-9,8,10);box('observation ceiling',10,5.08,-9,8,.22,10,mats.dark,false,false);wall(14,-9,.35,5,10);wall(10,-14,8,5,.35);wall(10,-4,8,5,.35);wall(6,-12.25,.35,5,3.5);wall(6,-5.75,.35,5,3.5);
   // A sealed exit vestibule.
-  floor(0,-20,12,8,mats.tile);floor(0,-29,12,10,mats.floor);wall(-6,-20,.35,5,8,mats.wall2);wall(6,-20,.35,5,8,mats.wall2);wall(-6,-29,.35,5,10,mats.wall2);wall(6,-29,.35,5,10,mats.wall2);addLightFixture(0,-28,0xcbd5cf,false);
+  floor(0,-20,12,8,mats.tile);box('vestibule ceiling',0,5.08,-20,12,.22,8,mats.dark,false,false);floor(0,-29,12,10,mats.floor);box('exit passage ceiling',0,5.08,-29,12,.22,10,mats.dark,false,false);wall(-6,-20,.35,5,8,mats.wall2);wall(6,-20,.35,5,8,mats.wall2);wall(-6,-29,.35,5,10,mats.wall2);wall(6,-29,.35,5,10,mats.wall2);addLightFixture(0,-28,0xcbd5cf,false);
   // ceiling beams and floor details.
   for(let z=-22;z<=22;z+=4){box('beam',0,4.92,z,11.7,.18,.22,mats.metal,false);addLightFixture(0,z,z%8===0?0xd5d9ce:0xb5c0c0,z===8||z===-4);}
   for(let z=-22;z<=22;z+=2){box('floor seam',0,.006,z,11.8,.012,.025,mats.dark,false,false);}
