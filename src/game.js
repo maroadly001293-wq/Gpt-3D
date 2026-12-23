@@ -26,7 +26,7 @@ const state = {
   started:false, paused:false, ended:false, hasFuse:false, hasCard:false,
   power:false, doorOpen:false, lamp:true, noteRead:false, creatureAwake:false,
   creatureX:0, creatureZ:-8, creatureAlert:0, messageTimer:0, stepTimer:0,
-  yaw:0, pitch:0, velocity:new THREE.Vector3(), mobileMove:new THREE.Vector2(),
+  yaw:0, pitch:0, velocity:new THREE.Vector3(), mobileMove:new THREE.Vector2(), moving:false, nextKnock:15,
   touchLook:null, lastFoot:0
 };
 
@@ -190,7 +190,7 @@ $('lamp-mobile').addEventListener('click',toggleLamp);$('interact-mobile').addEv
 const playerLamp=new THREE.SpotLight(0xdce5df,2.3,19,Math.PI/7,.42,1.4);playerLamp.position.set(0,0,0);playerLamp.castShadow=false;scene.add(playerLamp);scene.add(playerLamp.target);
 const ambientLamp=new THREE.PointLight(0xb7c4bd,.18,5);scene.add(ambientLamp);
 function cameraUpdate(){
-  camera.position.set(player.x,1.68,player.z);camera.rotation.set(state.pitch,state.yaw,0);
+  camera.position.set(player.x,1.68+(state.moving?Math.sin(clock.elapsedTime*11)*.025:0),player.z);camera.rotation.set(state.pitch,state.yaw,0);
   const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);playerLamp.position.copy(camera.position).add(new THREE.Vector3(0,-.08,0));playerLamp.target.position.copy(camera.position).add(dir.multiplyScalar(8));
   ambientLamp.position.copy(camera.position);
 }
@@ -229,7 +229,7 @@ mobileInput();
 function updatePlayer(dt){
   const keys=keyState;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+state.mobileMove.y;
   let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+state.mobileMove.x;
-  const len=Math.hypot(forward,side);if(len>1){forward/=len;side/=len;}
+  const len=Math.hypot(forward,side);state.moving=len>.08;if(len>1){forward/=len;side/=len;}
   const speed=keys.ShiftLeft||keys.ShiftRight?4.6:3.15;
   const fx=-Math.sin(state.yaw),fz=-Math.cos(state.yaw),rx=Math.cos(state.yaw),rz=-Math.sin(state.yaw);
   const dx=(fx*forward+rx*side)*speed*dt,dz=(fz*forward+rz*side)*speed*dt;
@@ -260,7 +260,7 @@ function animateFlicker(t){for(const f of flickerLights){const wave=Math.sin(t*4
 function update(dt,t){
   if(!state.started||state.paused||state.ended)return;
   updatePlayer(dt);cameraUpdate();updatePrompt();updateCreature(dt);updateExit();animateFlicker(t);
-  if(state.messageTimer>0){state.messageTimer-=dt;if(state.messageTimer<=0)$('message').classList.remove('show');}
+  if(state.messageTimer>0){state.messageTimer-=dt;if(state.messageTimer<=0)$('message').classList.remove('show');}if(t>state.nextKnock){tone(78,.18,'triangle',.055);setTimeout(()=>tone(48,.22,'triangle',.035),190);state.nextKnock=t+24+Math.random()*18;if(!state.power)notify('A DISTANT KNOCK TRAVELS THROUGH THE PIPES.');}
 }
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));}
 addEventListener('resize',resize);
