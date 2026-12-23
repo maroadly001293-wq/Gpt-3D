@@ -20,7 +20,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate JavaScript syntax\n        run: node --check src/game.js\n      - name: Configure Pages
+      - name: Validate JavaScript syntax
+        run: node --check src/game.js
+      - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
