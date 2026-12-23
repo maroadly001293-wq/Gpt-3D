@@ -23,7 +23,7 @@ const flickerLights = [];
 const particles = [];
 const mats = {};
 const state = {
-  started:false, paused:false, ended:false, hasFuse:false, hasCard:false,
+  started:false, paused:false, ended:false, hasFuse:false, hasCard:false, fuseInstalled:false, switchStep:0,
   power:false, doorOpen:false, lamp:true, noteRead:false, foundRecording:false, creatureAwake:false,
   creatureX:0, creatureZ:-8, creatureAlert:0, messageTimer:0, stepTimer:0,
   yaw:0, pitch:0, velocity:new THREE.Vector3(), mobileMove:new THREE.Vector2(), moving:false, nextKnock:15,
@@ -119,18 +119,37 @@ function createWorld(){
   addInteractable(card,'TAKE ACCESS CARD',()=>{if(!state.hasCard){state.hasCard=true;scene.remove(card);interactables.splice(interactables.indexOf(card),1);updateInventory();notify('ACCESS CARD RECOVERED.');}});
   // Readable memo.
   const memo=box('memo',10.65,1.16,7.2,.5,.025,.35,mats.paper,false);
-  addInteractable(memo,'READ HANDWRITTEN NOTE',()=>openNote('SHIFT NOTE — 02:14','If you are reading this, the night crew has already left.\n\nThe auxiliary generator is in the west service room. It needs a ceramic fuse. The exit lock still accepts the old blue access cards.\n\nDo not follow the knocking. The pipes do not knock back.')); 
+  addInteractable(memo,'READ HANDWRITTEN NOTE',()=>openNote('SHIFT NOTE — 02:14','If you are reading this, the night crew has already left.\n\nThe auxiliary generator is in the west service room. It needs a ceramic fuse. The exit lock still accepts the old blue access cards.\n\nDo not follow the knocking. The pipes do not knock back.'));
+  const relayNote=box('relay sequence note',-10.8,1.16,8.55,.55,.025,.36,mats.paper,false);addInteractable(relayNote,'READ RELAY SEQUENCE',()=>openNote('MAINTENANCE — RELAY ORDER','Auxiliary relay test:\n\n1. BOTTOM\n2. TOP\n3. MIDDLE\n\nDo not bridge the contacts. The sequence must be entered cleanly.')); 
   // Generator room.
   box('generator body',-10,1.3,-9,3.2,2.6,2.3,mats.metal);
   cylinder(-10,2.7,-9,1.05,.28,mats.rust,16);
   for(let i=0;i<4;i++)box('generator vent',-11.2+i*.8,1.35,-7.82,.38,.8,.08,mats.dark,false);
   const panel=box('generator panel',-8.15,1.55,-7.5,.12,1.3,1.15,mats.dark);
   const socket=box('fuse socket',-8.06,1.62,-7.5,.05,.28,.2,mats.red,false);
-  addInteractable(panel,'RESTORE AUXILIARY POWER',()=>{
+  addInteractable(panel,'INSERT CERAMIC FUSE',()=>{
     if(state.power){notify('GENERATOR ONLINE.');return;}
     if(!state.hasFuse){notify('THE FUSE SOCKET IS EMPTY.');return;}
-    state.power=true;socket.material=mats.yellow;pointLight(-8,1.7,-7.2,0xd59c45,2,5);notify('POWER RESTORED. SOMETHING MOVED IN THE DARK.');state.creatureAwake=true;updateObjective();
+    if(!state.fuseInstalled){state.fuseInstalled=true;socket.material=mats.yellow;notify('FUSE SEATED. THREE RELAYS MUST BE SET.');updateObjective();return;}
+    notify('SET THE THREE RELAYS IN THE CORRECT ORDER.');
   });
+  const relayMeshes=[];
+  for(let i=0;i<3;i++){
+    const relay=box('auxiliary relay',-8.055,1.05+i*.48,-7.5,.07,.25,.25,mats.red,false);
+    relayMeshes.push(relay);
+    addInteractable(relay,'SET RELAY '+(i+1),()=>{
+      if(!state.fuseInstalled){notify('THE RELAY PANEL HAS NO POWER.');return;}
+      if(state.power){notify('AUXILIARY POWER IS STABLE.');return;}
+      const sequence=[2,0,1];
+      if(i===sequence[state.switchStep]){
+        state.switchStep++;relay.material=mats.yellow;tone(330+state.switchStep*80,.1,'sine',.07);
+        if(state.switchStep===3){state.power=true;pointLight(-8,1.7,-7.2,0xd59c45,2,5);notify('AUXILIARY POWER RESTORED. SOMETHING MOVED IN THE DARK.');state.creatureAwake=true;updateObjective();}
+        else notify('RELAY ACCEPTED. CONTINUE THE SEQUENCE.');
+      }else{
+        state.switchStep=0;for(const m of relayMeshes)m.material=mats.red;notify('WRONG RELAY. SEQUENCE RESET.');tone(95,.2,'square',.06);
+      }
+    });
+  }
   // Observation room: evidence, environmental storytelling.
   box('observation glass',10,2.3,-9,5,.08,.12,mats.glass,false);
   box('observation console',10,1,-11.4,4,.12,1.2,mats.metal);
@@ -162,7 +181,7 @@ function createCreature(){
 }
 function updateInventory(){$('inventory').textContent=[state.hasFuse?'FUSE':'',state.hasCard?'ACCESS CARD':''].filter(Boolean).join(' / ')||'EMPTY';}
 function updateObjective(){
-  const t=state.doorOpen?'REACH THE OPEN BULKHEAD':!state.hasCard?'SEARCH THE ARCHIVE FOR AN ACCESS CARD':!state.hasFuse?'FIND THE CERAMIC FUSE IN MAINTENANCE':!state.power?'INSTALL THE FUSE IN THE WEST SERVICE ROOM':'UNLOCK THE EXIT BULKHEAD';
+  const t=state.doorOpen?'REACH THE OPEN BULKHEAD':!state.hasCard?'SEARCH THE ARCHIVE FOR AN ACCESS CARD':!state.hasFuse?'FIND THE CERAMIC FUSE IN MAINTENANCE':!state.fuseInstalled?'INSTALL THE FUSE IN THE WEST SERVICE ROOM':!state.power?'SET THE AUXILIARY RELAYS — CHECK THE MAINTENANCE NOTE':'UNLOCK THE EXIT BULKHEAD';
   $('objective').textContent=t;
 }
 let audioCtx=null,master=null,ambientOsc=null;
