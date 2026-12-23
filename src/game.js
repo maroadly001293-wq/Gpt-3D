@@ -10,7 +10,7 @@ camera.rotation.order = 'YXZ';
 const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !matchMedia('(pointer:coarse)').matches;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -50,7 +50,7 @@ function pointLight(x,y,z,color,intensity,distance,decay=2){
   const l=new THREE.PointLight(color,intensity,distance,decay);l.position.set(x,y,z);scene.add(l);return l;
 }
 function areaLight(x,y,z,intensity=1.1,color=0xd4d9d0){
-  const l=new THREE.PointLight(color,intensity,13,2);l.position.set(x,y,z);l.castShadow=true;l.shadow.mapSize.set(512,512);scene.add(l);return l;
+  const l=new THREE.PointLight(color,intensity,13,2);l.position.set(x,y,z);l.castShadow=false;scene.add(l);return l;
 }
 function floor(x,z,w,d,material=mats.floor){const m=box('floor',x,-.15,z,w,.3,d,material,false,false);return m;}
 function wall(x,z,w,h,d,material=mats.wall){return box('wall',x,h/2,z,w,h,d,material,true);}
