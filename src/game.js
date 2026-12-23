@@ -24,7 +24,7 @@ const particles = [];
 const mats = {};
 const state = {
   started:false, paused:false, ended:false, hasFuse:false, hasCard:false,
-  power:false, doorOpen:false, lamp:true, noteRead:false, creatureAwake:false,
+  power:false, doorOpen:false, lamp:true, noteRead:false, foundRecording:false, creatureAwake:false,
   creatureX:0, creatureZ:-8, creatureAlert:0, messageTimer:0, stepTimer:0,
   yaw:0, pitch:0, velocity:new THREE.Vector3(), mobileMove:new THREE.Vector2(), moving:false, nextKnock:15,
   touchLook:null, lastFoot:0
@@ -134,7 +134,7 @@ function createWorld(){
   // Observation room: evidence, environmental storytelling.
   box('observation glass',10,2.3,-9,5,.08,.12,mats.glass,false);
   box('observation console',10,1,-11.4,4,.12,1.2,mats.metal);
-  for(let i=0;i<3;i++){const mon=box('dead monitor',9+i,1.8,-11.5,.75,.58,.12,mats.dark,false);box('monitor glow',9+i,1.8,-11.42,.62,.43,.025,mats.glass,false,false);}
+  for(let i=0;i<3;i++){const mon=box('dead monitor',9+i,1.8,-11.5,.75,.58,.12,mats.dark,false);box('monitor glow',9+i,1.8,-11.42,.62,.43,.025,mats.glass,false,false);}const recorder=box('field recorder',11.45,1.16,-11.05,.48,.16,.32,mats.rust,false);addInteractable(recorder,'PLAY RECOVERED RECORDING',()=>{state.foundRecording=true;openNote('FIELD RECORDING — 07','[A low electrical hum. Three knocks. A long pause.]\n\nVOICE: If this is playing, then the door opened. I need you to understand: the thing in the corridor is not what kept us here. It was trying to keep something else inside.\n\n[The speaker breathes close to the microphone.]\n\nVOICE: When you reach the surface, do not answer if you hear your own voice coming from below.');});
   // Exit door: visually substantial and opens only with both conditions.
   const door=box('exit bulkhead',0,2.25,-23.72,4.6,4.5,.42,mats.metal);
   box('door stripe',0,2.25,-23.48,3.7,.14,.025,mats.yellow,false,false);
