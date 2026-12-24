@@ -66,3 +66,9 @@ Reusable assets should preferably be supplied as GLB/GLTF. A blueprint can also 
 
 ## Current audit findings
 The previous single-file prototype contains central corridor side walls that block access to the side rooms, despite the room geometry appearing connected. The creature pursues in a straight line and can cross walls. Interaction selection depends on a narrow center ray. The previous geometry and state logic are too tightly coupled for reliable expansion. These are rebuild targets, not issues to conceal with cosmetic changes.
+
+## Rebuild status
+- Implemented: modular boot, player/input separation, reusable interaction layer, procedural audio fallback, shared collision world, connected facility blockout, graph-based creature navigation, and objective flow.
+- Automated checks: JavaScript syntax, local import resolution, doorway geometry cuts on both connected room boundaries, and navigation graph connectivity.
+- Not yet claimed: a real browser playtest, final art quality, final creature model, or device performance sign-off.
+- Next: inspect the running build in a browser, tune movement/interactions and encounter pacing, then integrate supplied blueprints and perform the art/audio pass.
