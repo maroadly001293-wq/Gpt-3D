@@ -105,5 +105,43 @@ export class Facility {
       this.box(x,1.75,z,0.28,1.35,0.72,darkPipe);
       this.box(x + (x < 0 ? 0.16 : -0.16),1.78,z,0.035,0.82,0.5,this.materials.trim);
     }
+
+    // Distinct door frames turn the side rooms into readable destinations.
+    const frame = new THREE.MeshStandardMaterial({ color: 0x87908a, metalness: 0.68, roughness: 0.42 });
+    const amber = new THREE.MeshBasicMaterial({ color: 0xc08b43 });
+    const cyan = new THREE.MeshBasicMaterial({ color: 0x668e91 });
+    for (const door of LEVEL.doors) {
+      const isSideDoor = door.axis === "x";
+      const postMaterial = door.id.includes("generator") ? amber : frame;
+      if (isSideDoor) {
+        for (const offset of [-1, 1]) {
+          this.box(door.fixed, 1.18, door.at + offset * (door.width / 2), 0.18, 2.36, 0.18, postMaterial);
+        }
+        this.box(door.fixed, 2.36, door.at, 0.18, 0.18, door.width + 0.18, frame);
+        this.box(door.fixed + (door.fixed < 0 ? 0.105 : -0.105), 2.12, door.at, 0.025, 0.055, door.width - 0.24, amber);
+      } else {
+        for (const offset of [-1, 1]) {
+          this.box(door.at + offset * (door.width / 2), 1.18, door.fixed, 0.18, 2.36, 0.18, postMaterial);
+        }
+        this.box(door.at, 2.36, door.fixed, door.width + 0.18, 0.18, 0.18, frame);
+        this.box(door.at, 2.12, door.fixed + 0.105, door.width - 0.24, 0.055, 0.025, cyan);
+      }
+    }
+
+    // A few high-contrast wayfinding marks break the repeating corridor rhythm.
+    const floorMark = new THREE.MeshStandardMaterial({ color: 0x777466, roughness: 0.9 });
+    for (const z of [13.2, 4.2, -5.2, -16.2, -25.5, -33.4]) {
+      this.box(0, 0.012, z, 2.35, 0.018, 0.055, floorMark);
+      this.box(-1.18, 0.014, z, 0.08, 0.022, 0.22, amber);
+      this.box(1.18, 0.014, z, 0.08, 0.022, 0.22, amber);
+    }
+
+    // Reinforced bulkhead ribs and cable drops provide large-scale silhouettes.
+    const ribMaterial = new THREE.MeshStandardMaterial({ color: 0x343d3d, metalness: 0.58, roughness: 0.72 });
+    for (const z of [6, -3, -14, -21]) {
+      this.box(-2.72, 2.28, z, 0.16, 4.42, 0.24, ribMaterial);
+      this.box(2.72, 2.28, z, 0.16, 4.42, 0.24, ribMaterial);
+      this.box(0, 4.42, z, 5.55, 0.16, 0.24, ribMaterial);
+    }
   }
 }
