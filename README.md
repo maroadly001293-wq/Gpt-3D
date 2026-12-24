@@ -12,12 +12,13 @@ The active reconstruction is developed on `rebuild/real-vertical-slice`. The `ma
 - `src/core/Game.js` — game state, systems and lifecycle
 - `legacy/prototype-game.js` — archived original single-file prototype
 - `src/core/Input.js` — keyboard, pointer and touch input
+- `src/core/AssetLoader.js` — optional GLB model loading
 - `src/core/Interaction.js` — raycast interaction
 - `src/core/Audio.js` — procedural audio fallback
 - `src/world/Facility.js` — room geometry and door openings
 - `src/world/CollisionWorld.js` — collision and navigation graph
 - `src/entities/Player.js` — first-person controller
-- `src/entities/Creature.js` — graph-constrained creature
+- `src/entities/Creature.js` — sound-aware, line-of-sight creature AI with optional GLB animation
 - `src/config/level.js` — level layout and objective data
 - `assets/models/` — reusable GLB/GLTF blueprints (future integration)
 - `assets/audio/` — replaceable sound assets (future integration)
