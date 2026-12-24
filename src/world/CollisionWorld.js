@@ -32,16 +32,21 @@ export class CollisionWorld {
     return false;
   }
 
-  hasLineOfSight(from, to, sampleStep = 0.2) {
+  hasLineOfSight(from, to, sampleStep = 0.2, ignoredTags = []) {
     const distance = Math.hypot(to.x - from.x, to.z - from.z);
     const samples = Math.max(2, Math.ceil(distance / sampleStep));
     for (let i = 1; i < samples; i++) {
       const t = i / samples;
-      if (this.collidesCircle(
-        from.x + (to.x - from.x) * t,
-        from.z + (to.z - from.z) * t,
-        0.045
-      )) return false;
+      const x = from.x + (to.x - from.x) * t;
+      const z = from.z + (to.z - from.z) * t;
+      const b = this.bounds;
+      if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) return false;
+      for (const solid of this.solids) {
+        if (ignoredTags.includes(solid.tag)) continue;
+        const px = Math.max(solid.minX, Math.min(x, solid.maxX));
+        const pz = Math.max(solid.minZ, Math.min(z, solid.maxZ));
+        if ((x-px)**2 + (z-pz)**2 < 0.045**2) return false;
+      }
     }
     return true;
   }
