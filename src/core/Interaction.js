@@ -21,17 +21,24 @@ export class Interaction {
   }
 
   setCurrent(value) {
+    const previous = this.current?.data?.label || "";
+    const next = value?.data?.label || "";
     this.current = value;
-    this.onPrompt(value ? value.data.label : "");
+    if (previous !== next) this.onPrompt(next);
   }
 
   update() {
     this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
-    const hit = this.raycaster.intersectObjects(this.targets, false).find(result => {
-      const data = result.object.userData.interaction;
-      return data && result.distance <= data.range;
-    });
-    this.setCurrent(hit ? { object: hit.object, data: hit.object.userData.interaction } : null);
+    const hits = this.raycaster.intersectObjects(this.targets, true);
+    let selected = null;
+    for (const hit of hits) {
+      let root = hit.object;
+      while (root && !root.userData.interaction) root = root.parent;
+      if (!root) continue;
+      const data = root.userData.interaction;
+      if (hit.distance <= data.range) { selected = { object: root, data }; break; }
+    }
+    this.setCurrent(selected);
   }
 
   use() {
