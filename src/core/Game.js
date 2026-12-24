@@ -402,13 +402,20 @@ export class Game {
     this.player.update(dt);
     this.updateFlashlight();
     this.interaction.update();
-    if (this.state.power) {
+    const creatureDistance = this.creature.distanceTo(this.player.position);
+    // The creature can be encountered before the generator puzzle: approaching
+    // the far end of the spine is enough to draw it out of the dark.
+    if (this.state.power || creatureDistance < 16) {
+      if (!this.creature.active) {
+        this.creature.awaken();
+        this.notify("MOVEMENT AT THE END OF THE CORRIDOR.");
+      }
       this.creature.update(dt, {
         position: this.player.position,
         moving: this.player.moving,
         sprinting: this.player.sprinting
       });
-      if (this.creature.distanceTo(this.player.position) < 1.2 &&
+      if (creatureDistance < 1.2 &&
           this.collision.hasLineOfSight(this.creature.position, this.player.position)) this.finish(false);
     }
     if (this.state.doorOpen && Math.abs(this.player.position.x) < 2.2 && this.player.position.z < -35.2) this.finish(true);
