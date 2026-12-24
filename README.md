@@ -1,27 +1,39 @@
 # GPT-3D — THE QUIET BELOW
 
-A browser-based first-person atmospheric exploration thriller, built with Three.js.
+A browser-based first-person atmospheric exploration game built with Three.js.
 
-## Play
+## Current rebuild branch
 
-The game is designed for GitHub Pages and modern mobile/desktop browsers. No build step is required.
+The active reconstruction is developed on `rebuild/real-vertical-slice`. The `main` branch is intentionally left untouched while the new playable slice is being assembled and validated.
+
+### Planned structure
+
+- `src/main.js` — application entry point
+- `src/core/Game.js` — game state, systems and lifecycle
+- `src/core/Player.js` — player input and movement (entity module)
+- `src/core/Interaction.js` — raycast interaction
+- `src/core/Audio.js` — procedural audio fallback
+- `src/world/Facility.js` — room geometry and door openings
+- `src/world/CollisionWorld.js` — collision and navigation graph
+- `src/entities/Player.js` — first-person controller
+- `src/entities/Creature.js` — graph-constrained creature
+- `src/config/level.js` — level layout and objective data
+- `assets/models/` — reusable GLB/GLTF blueprints (future integration)
+- `assets/audio/` — replaceable sound assets (future integration)
+
+### Controls
 
 - Desktop: WASD to move, mouse to look, E to interact, F to toggle the lamp, Shift to run, Esc to pause.
 - Touch: left pad to move, drag the right side to look, USE to interact, LAMP to toggle the flashlight.
 
-## The descent
+### Gameplay route
 
-Explore the underground facility, recover the access card from the archive, find the ceramic fuse in maintenance, restore auxiliary power, and reach the exit. Read the recovered shift note for context. The facility changes when the generator comes online.
+Find the access card and ceramic fuse, install the fuse, solve the three-relay sequence, restore auxiliary power, unlock the exit, and reach the surface. The recovered field recording is optional and changes the ending context.
 
-## Technology
+## Validation
 
-- Three.js ES modules from jsDelivr
-- Procedural 3D environment and props
-- First-person pointer-lock and touch controls
-- Raycast interaction, inventory objectives, basic pursuing entity AI
-- Web Audio ambience and synthesized interaction/footstep cues
-- Responsive HUD and ending sequence
+Every push to `rebuild/**` runs JavaScript syntax checks and verifies local module import paths. This is an automated code check, not a substitute for a real browser playtest.
 
-## Development
+## Asset intake
 
-This is a static site. Open `index.html` through a local static server or publish the repository root with GitHub Pages.
+Preferred model format: GLB or GLTF. Before integration, inspect model scale, forward axis, origin, materials, textures, animation clips, and attribution/licensing notes.
