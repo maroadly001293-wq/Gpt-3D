@@ -46,3 +46,17 @@ test("navigation fails safely when target graph is disconnected", () => {
   world.setNavigation([["A", -5, 0], ["B", 5, 0]], []);
   assert.deepEqual(world.findPath({ x: -5, z: 0 }, { x: 5, z: 0 }), []);
 });
+
+test("line of sight is blocked by walls", () => {
+  const world = new CollisionWorld({ minX: -10, maxX: 10, minZ: -10, maxZ: 10 });
+  world.addBox(0, 0, 0.4, 4, "wall");
+  assert.equal(world.hasLineOfSight({ x: -2, z: 0 }, { x: 2, z: 0 }), false);
+});
+
+test("interaction visibility can ignore furniture while keeping walls solid", () => {
+  const world = new CollisionWorld({ minX: -10, maxX: 10, minZ: -10, maxZ: 10 });
+  world.addBox(0, 0, 1, 1, "prop");
+  assert.equal(world.hasLineOfSight({ x: -2, z: 0 }, { x: 2, z: 0 }, 0.1, ["prop"]), true);
+  world.addBox(0, 2, 0.4, 4, "wall");
+  assert.equal(world.hasLineOfSight({ x: -2, z: 2 }, { x: 2, z: 2 }, 0.1, ["prop"]), false);
+});
