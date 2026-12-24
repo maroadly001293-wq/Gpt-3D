@@ -77,6 +77,8 @@ export class CollisionWorld {
     if (!previous.has(goal)) return [];
     const path = [];
     for (let at = goal; at; at = previous.get(at)) path.push(this.nodePositions.get(at));
-    return path.reverse();
+    path.reverse();
+    path.push({ x: toPosition.x, z: toPosition.z });
+    return path;
   }
 }
