@@ -3,6 +3,7 @@ import { LEVEL } from "../config/level.js";
 import { CollisionWorld } from "../world/CollisionWorld.js";
 import { Facility } from "../world/Facility.js";
 import { Player } from "../entities/Player.js";
+import { Input } from "./Input.js";
 import { Creature } from "../entities/Creature.js";
 import { Interaction } from "./Interaction.js";
 import { AudioSystem } from "./Audio.js";
@@ -28,7 +29,8 @@ export class Game {
 
     this.collision = new CollisionWorld(LEVEL.bounds);
     this.facility = new Facility(this.scene, this.collision).build();
-    this.player = new Player(this.camera, this.collision, LEVEL.playerSpawn);
+    this.input = new Input(canvas);
+    this.player = new Player(this.camera, this.collision, LEVEL.playerSpawn, this.input);
     this.audio = new AudioSystem();
     this.state = {
       started: false, paused: false, ended: false,
@@ -278,11 +280,11 @@ export class Game {
       const scale = Math.min(1, 44 / (Math.hypot(dx, dy) || 1));
       const x = dx * scale, y = dy * scale;
       knob.style.transform = "translate(" + x + "px," + y + "px)";
-      this.player.setMoveTouch(x / 44, -y / 44);
+      this.input.setMoveTouch(x / 44, -y / 44);
     };
     pad.addEventListener("pointerdown", e => { moveId = e.pointerId; pad.setPointerCapture(moveId); move(e); });
     pad.addEventListener("pointermove", e => { if (e.pointerId === moveId) move(e); });
-    const stop = () => { moveId = null; knob.style.transform = "translate(0,0)"; this.player.setMoveTouch(0,0); };
+    const stop = () => { moveId = null; knob.style.transform = "translate(0,0)"; this.input.setMoveTouch(0,0); };
     pad.addEventListener("pointerup", stop); pad.addEventListener("pointercancel", stop);
 
     const look = el("look-pad");
@@ -290,7 +292,7 @@ export class Game {
     look.addEventListener("pointerdown", e => { lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(lookId); });
     look.addEventListener("pointermove", e => {
       if (e.pointerId !== lookId || this.state.paused) return;
-      this.player.look(e.clientX-lastX,e.clientY-lastY,0.0045);
+      this.input.addTouchLook(e.clientX-lastX,e.clientY-lastY);
       lastX=e.clientX;lastY=e.clientY;
     });
     look.addEventListener("pointerup", () => lookId=null);
@@ -360,7 +362,7 @@ export class Game {
     this.state.stepTime -= dt;
     if (this.player.moving && this.state.stepTime <= 0) {
       this.audio.tone(58 + Math.random() * 18, 0.05, "triangle", 0.018);
-      this.state.stepTime = this.player.keys.has("ShiftLeft") ? 0.28 : 0.43;
+      this.state.stepTime = (this.input.keys.has("ShiftLeft") || this.input.keys.has("ShiftRight")) ? 0.28 : 0.43;
     }
     this.state.elapsed += dt;
   }
