@@ -1,8 +1,9 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 export class Interaction {
-  constructor(camera, onPrompt = () => {}) {
+  constructor(camera, collision, onPrompt = () => {}) {
     this.camera = camera;
+    this.collision = collision;
     this.raycaster = new THREE.Raycaster();
     this.targets = [];
     this.current = null;
@@ -36,7 +37,11 @@ export class Interaction {
       while (root && !root.userData.interaction) root = root.parent;
       if (!root) continue;
       const data = root.userData.interaction;
-      if (hit.distance <= data.range) { selected = { object: root, data }; break; }
+      if (hit.distance > data.range) continue;
+      // Walls must block interaction; furniture is excluded because items can sit on it.
+      if (!this.collision.hasLineOfSight(this.camera.position, hit.point, 0.16, ["prop"])) continue;
+      selected = { object: root, data };
+      break;
     }
     this.setCurrent(selected);
   }
