@@ -20,10 +20,15 @@ export class Game {
     this.camera = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 0.08, 110);
     this.camera.rotation.order = "YXZ";
     this.camera.userData.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    const lowPowerDevice = matchMedia("(pointer: coarse)").matches;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !lowPowerDevice,
+      powerPreference: lowPowerDevice ? "low-power" : "high-performance"
+    });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPowerDevice ? 1 : 1.35));
     this.renderer.setSize(innerWidth, innerHeight);
-    this.renderer.shadowMap.enabled = !matchMedia("(pointer: coarse)").matches;
+    this.renderer.shadowMap.enabled = !lowPowerDevice;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
@@ -159,6 +164,39 @@ export class Game {
     const accessPanel = this.prop(2.25, 1.45, -22.15, 0.22, 1.15, 0.65, dark, "UNLOCK EXIT", () => this.unlockExit());
     this.exitPanel = accessPanel;
     this.exitTrigger = { x: 0, z: -36.2 };
+
+    // Entry checkpoint: a strong first landmark, kept against the walls so it
+    // never narrows the player's route through the opening corridor.
+    const screen = this.material(0x172326, 0.36, 0.42);
+    const warning = this.material(0xb58a45, 0.58, 0.28);
+    const indicator = this.material(0x6b9b91, 0.32, 0.25);
+    this.prop(-2.58, 1.48, 13.8, 0.22, 1.35, 1.65, metal);
+    this.prop(-2.43, 1.7, 13.8, 0.045, 0.58, 1.18, screen);
+    this.prop(-2.39, 1.48, 13.34, 0.035, 0.08, 0.16, indicator);
+    this.prop(2.58, 1.48, 13.8, 0.22, 1.35, 1.65, metal);
+    this.prop(2.43, 1.7, 13.8, 0.045, 0.58, 1.18, screen);
+    this.prop(2.39, 1.48, 13.34, 0.035, 0.08, 0.16, warning);
+
+    // Wall-mounted service signs and cable junctions make each branch legible.
+    for (const [x,z,accent] of [[-2.57,7.1,warning],[2.57,7.1,indicator],[-2.57,-9,warning],[2.57,-9,indicator]]) {
+      this.prop(x, 2.55, z, 0.07, 0.48, 1.25, dark);
+      this.prop(x + (x < 0 ? 0.045 : -0.045), 2.55, z, 0.025, 0.07, 0.72, accent);
+    }
+
+    // A damaged service cart and stacked cases create a readable obstacle
+    // silhouette inside the maintenance bay without blocking its entrance.
+    this.prop(-10.25, 0.52, 4.7, 1.15, 0.78, 0.72, rust, "", null, 2.7, true);
+    this.prop(-10.25, 1.08, 4.7, 1.02, 0.12, 0.66, metal);
+    this.prop(-11.1, 0.38, 5.25, 0.42, 0.55, 0.42, dark, "", null, 2.7, true);
+    this.prop(-9.35, 0.38, 5.15, 0.42, 0.55, 0.42, dark, "", null, 2.7, true);
+
+    // Archive shelving gives the east room a different silhouette and depth.
+    for (const z of [4.3, 7.1, 9.9]) {
+      this.prop(11.15, 1.25, z, 0.32, 2.35, 1.85, dark, "", null, 2.7, true);
+      for (const y of [0.62, 1.25, 1.88]) {
+        this.prop(10.94, y, z, 0.18, 0.045, 1.62, metal);
+      }
+    }
   }
 
   buildLighting() {
