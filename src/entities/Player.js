@@ -19,15 +19,15 @@ export class Player {
   enable() { this.enabled = true; }
   disable() { this.enabled = false; this.input.reset(); }
 
-  look(dx, dy, sensitivity = 0.0045) {
-    this.yaw -= dx * sensitivity;
-    this.pitch = THREE.MathUtils.clamp(this.pitch - dy * sensitivity, -1.2, 1.2);
+  look(dx, dy, sensitivityX = 0.0045, sensitivityY = sensitivityX) {
+    this.yaw -= dx * sensitivityX;
+    this.pitch = THREE.MathUtils.clamp(this.pitch - dy * sensitivityY, -1.2, 1.2);
   }
 
   update(dt) {
     if (!this.enabled) return;
     const look = this.input.consumeLook();
-    this.look(look.x, look.y, 0.0022);
+    this.look(look.x, look.y, 0.0022, 0.0018);
 
     const keys = this.input.keys, touch = this.input.moveTouch;
     let forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0)
