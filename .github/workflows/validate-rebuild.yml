@@ -24,8 +24,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check
-      - name: Validate facility doorways and navigation graph
-        run: node scripts/validate-level.mjs
+      - name: Validate facility geometry and gameplay systems
+        run: npm run check
       - name: Verify local module imports
         run: |
           node --input-type=module <<'NODE'
