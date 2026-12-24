@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { CreatureBrain } from "./CreatureBrain.js";
 
 export class Creature {
   constructor(scene, collision, start = { x: 0, z: -8 }, assets = null) {
@@ -11,8 +12,7 @@ export class Creature {
     this.repathTimer = 0;
     this.path = [];
     this.pathIndex = 0;
-    this.lastKnownPosition = { ...start };
-    this.memoryTimer = 0;
+    this.brain = new CreatureBrain();
     this.mixer = null;
     this.actions = {};
     this.currentAction = null;
@@ -83,12 +83,15 @@ export class Creature {
   playAnimation(state) {
     const names = Object.keys(this.actions);
     if (!names.length) return;
-    const key = names.find(name => name.includes(state)) || (state === "walk" ? names[0] : null);
+    const key = names.find(name => name.includes(state)) ||
+      (state === "run" ? names.find(name => name.includes("prowl") || name.includes("walk")) : null) ||
+      (state === "walk" ? names.find(name => name.includes("prowl") || name.includes("idle")) : null) ||
+      (state === "idle" ? names.find(name => name.includes("prowl") || name.includes("walk")) : null);
     if (!key) return;
     const next = this.actions[key];
     if (this.currentAction === next) return;
-    this.currentAction?.fadeOut(0.18);
-    next.reset().fadeIn(0.18).play();
+    this.currentAction?.fadeOut(0.22);
+    next.reset().fadeIn(0.22).play();
     this.currentAction = next;
   }
 
@@ -107,31 +110,24 @@ export class Creature {
     const visible = distance <= 18 && this.collision.hasLineOfSight(this.position, target);
     const soundRadius = player.sprinting ? 26 : 10;
     const heard = player.moving && distance <= soundRadius;
+    const intent = this.brain.update(dt, {
+      visible,
+      heard,
+      playerPosition: target,
+      distance,
+      sprinting: !!player.sprinting
+    });
 
-    if (visible || heard) {
-      this.lastKnownPosition = { x: target.x, z: target.z };
-      this.memoryTimer = 6;
-    } else {
-      this.memoryTimer = Math.max(0, this.memoryTimer - dt);
-    }
-
-    if (this.memoryTimer <= 0) {
-      this.path = [];
-      this.pathIndex = 0;
-      this.playAnimation("idle");
-      return;
-    }
+    this.playAnimation(intent.animation);
+    if (!intent.target || intent.speed <= 0) return;
 
     this.repathTimer -= dt;
     if (this.repathTimer <= 0) {
-      this.path = this.collision.findPath(this.position, this.lastKnownPosition);
+      this.path = this.collision.findPath(this.position, intent.target);
       this.pathIndex = Math.min(1, this.path.length - 1);
-      this.repathTimer = 0.8;
+      this.repathTimer = intent.state === "pursue" ? 0.35 : 0.8;
     }
-    if (!this.path.length) {
-      this.playAnimation("idle");
-      return;
-    }
+    if (!this.path.length) return;
 
     const waypoint = this.path[this.pathIndex];
     if (!waypoint) return;
@@ -143,13 +139,12 @@ export class Creature {
       return;
     }
 
-    const step = Math.min(distanceToWaypoint, this.speed * dt);
+    const step = Math.min(distanceToWaypoint, intent.speed * dt);
     const next = this.collision.moveCircle(this.position, dx / distanceToWaypoint * step, dz / distanceToWaypoint * step, 0.38);
     this.position.x = next.x;
     this.position.z = next.z;
     this.group.position.set(this.position.x, 0, this.position.z);
     this.group.rotation.y = Math.atan2(-dx, -dz);
-    this.playAnimation(this.distanceTo(this.lastKnownPosition) < 4 ? "run" : "walk");
   }
 
   distanceTo(target) {
