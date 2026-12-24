@@ -3,6 +3,7 @@ name: Validate Gpt-3D rebuild
 on:
   push:
     branches:
+      - main
       - rebuild/**
   workflow_dispatch:
 
