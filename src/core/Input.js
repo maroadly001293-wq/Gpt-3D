@@ -20,8 +20,8 @@ export class Input {
   }
 
   addTouchLook(dx, dy) {
-    this.lookDelta.x += dx / 0.0022;
-    this.lookDelta.y += dy / 0.0018;
+    this.lookDelta.x += dx;
+    this.lookDelta.y += dy;
   }
 
   consumeLook() {
