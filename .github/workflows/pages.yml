@@ -19,7 +19,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Validate JavaScript syntax
-        run: node --check src/game.js
+        run: |
+          find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Publish static site
         uses: peaceiris/actions-gh-pages@v4
         with:
