@@ -363,7 +363,7 @@ export class Game {
     this.state.stepTime -= dt;
     if (this.player.moving && this.state.stepTime <= 0) {
       this.audio.tone(58 + Math.random() * 18, 0.05, "triangle", 0.018);
-      this.state.stepTime = (this.input.keys.has("ShiftLeft") || this.input.keys.has("ShiftRight")) ? 0.28 : 0.43;
+      this.state.stepTime = this.player.sprinting ? 0.28 : 0.43;
     }
     this.state.elapsed += dt;
   }
