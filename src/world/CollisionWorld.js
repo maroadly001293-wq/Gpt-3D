@@ -13,11 +13,16 @@ export class CollisionWorld {
     });
   }
 
+  removeTag(tag) {
+    const before = this.solids.length;
+    this.solids = this.solids.filter(solid => solid.tag !== tag);
+    return before - this.solids.length;
+  }
+
   collidesCircle(x, z, radius = 0.32) {
     const b = this.bounds;
     if (x - radius < b.minX || x + radius > b.maxX ||
         z - radius < b.minZ || z + radius > b.maxZ) return true;
-
     for (const s of this.solids) {
       const px = Math.max(s.minX, Math.min(x, s.maxX));
       const pz = Math.max(s.minZ, Math.min(z, s.maxZ));
