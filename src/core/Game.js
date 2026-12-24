@@ -149,7 +149,7 @@ export class Game {
 
     // Locked exit bulkhead and access panel.
     this.exitDoor = this.prop(0, 2.25, -23, 2.55, 4.5, 0.34, metal);
-    this.prop(0, 2.25, -22.8, 2.1, 0.12, 0.025, yellow);
+    this.exitStripe = this.prop(0, 2.25, -22.8, 2.1, 0.12, 0.025, yellow);
     this.collision.addBox(0, -23, 2.55, 0.34, "exit-door");
     const accessPanel = this.prop(2.25, 1.45, -22.15, 0.22, 1.15, 0.65, dark, "UNLOCK EXIT", () => this.unlockExit());
     this.exitPanel = accessPanel;
@@ -224,7 +224,7 @@ export class Game {
     if (!this.state.card) { this.notify("ACCESS DENIED. CARD REQUIRED."); return; }
     if (!this.state.power) { this.notify("THE EXIT LOCK HAS NO POWER."); return; }
     this.state.doorOpen = true;
-    this.scene.remove(this.exitDoor);
+    this.scene.remove(this.exitDoor, this.exitStripe);
     this.collision.removeTag("exit-door");
     this.interaction.unregister(this.exitPanel);
     this.notify("BULKHEAD RELEASED. KEEP MOVING.");
@@ -349,7 +349,8 @@ export class Game {
     this.interaction.update();
     if (this.state.power) {
       this.creature.update(dt, this.player.position);
-      if (this.creature.distanceTo(this.player.position) < 1.15) this.finish(false);
+      if (this.creature.distanceTo(this.player.position) < 1.2 &&
+          this.collision.hasLineOfSight(this.creature.position, this.player.position)) this.finish(false);
     }
     if (this.state.doorOpen && Math.abs(this.player.position.x) < 2.2 && this.player.position.z < -35.2) this.finish(true);
     if (this.state.messageTime > 0) {
