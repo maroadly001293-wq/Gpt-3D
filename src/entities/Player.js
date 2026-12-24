@@ -14,6 +14,8 @@ export class Player {
     this.moveTouch = { x: 0, y: 0 };
     this.lookTouch = null;
     this.enabled = false;
+    this.camera.position.set(this.position.x, 1.68, this.position.z);
+    this.camera.rotation.set(0, this.yaw, 0, "YXZ");
     this.bind();
   }
 
