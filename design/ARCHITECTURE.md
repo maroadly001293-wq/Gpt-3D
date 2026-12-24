@@ -72,3 +72,6 @@ The previous single-file prototype contains central corridor side walls that blo
 - Automated checks: JavaScript syntax, local import resolution, doorway geometry cuts on both connected room boundaries, and navigation graph connectivity.
 - Not yet claimed: a real browser playtest, final art quality, final creature model, or device performance sign-off.
 - Next: inspect the running build in a browser, tune movement/interactions and encounter pacing, then integrate supplied blueprints and perform the art/audio pass.
+
+## Creature blueprint integration
+The creature keeps a procedural fallback and can optionally load `assets/models/creature.glb`. The loader normalizes the model to a 2.2 m standing height, grounds its feet, and plays matching idle/walk/run clips when available. The AI now tracks line of sight and sound: movement is audible at shorter range, sprinting carries farther, and the creature pursues a last-known position for a limited time rather than tracking the player through walls.
