@@ -67,6 +67,6 @@ export class Player {
 
   get moving() { return this.movingNow; }
   get sprinting() {
-    return this.input.keys.has("ShiftLeft") || this.input.keys.has("ShiftRight");
+    return this.input.sprintTouch || this.input.keys.has("ShiftLeft") || this.input.keys.has("ShiftRight");
   }
 }
