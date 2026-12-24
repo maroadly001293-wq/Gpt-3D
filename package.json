@@ -1,0 +1,8 @@
+{
+  "name": "gpt-3d-the-quiet-below",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check"
+  }
+}
