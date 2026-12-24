@@ -1,5 +1,6 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { CreatureBrain } from "./CreatureBrain.js";
+import { isWithinFieldOfView } from "./CreaturePerception.js";
 
 export class Creature {
   constructor(scene, collision, start = { x: 0, z: -8 }, assets = null) {
@@ -107,7 +108,10 @@ export class Creature {
 
     const target = player.position || player;
     const distance = this.distanceTo(target);
-    const visible = distance <= 18 && this.collision.hasLineOfSight(this.position, target);
+    const facing = { x: Math.sin(this.group.rotation.y), z: -Math.cos(this.group.rotation.y) };
+    const visible = distance <= 18 &&
+      isWithinFieldOfView(this.position, facing, target, 110) &&
+      this.collision.hasLineOfSight(this.position, target);
     const soundRadius = player.sprinting ? 26 : 10;
     const heard = player.moving && distance <= soundRadius;
     const intent = this.brain.update(dt, {
@@ -119,7 +123,9 @@ export class Creature {
     });
 
     this.playAnimation(intent.animation);
-    if (!intent.target || intent.speed <= 0) return;
+    if (!intent.target) return;
+    this.faceTarget(intent.target, dt);
+    if (intent.speed <= 0) return;
 
     this.repathTimer -= dt;
     if (this.repathTimer <= 0) {
@@ -144,7 +150,18 @@ export class Creature {
     this.position.x = next.x;
     this.position.z = next.z;
     this.group.position.set(this.position.x, 0, this.position.z);
-    this.group.rotation.y = Math.atan2(-dx, -dz);
+  }
+
+  faceTarget(target, dt) {
+    const dx = target.x - this.position.x;
+    const dz = target.z - this.position.z;
+    if (Math.hypot(dx, dz) < 1e-5) return;
+    const desired = Math.atan2(-dx, -dz);
+    const difference = Math.atan2(
+      Math.sin(desired - this.group.rotation.y),
+      Math.cos(desired - this.group.rotation.y)
+    );
+    this.group.rotation.y += difference * Math.min(1, dt * 5);
   }
 
   distanceTo(target) {
