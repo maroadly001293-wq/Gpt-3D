@@ -54,12 +54,13 @@ export class Game {
     return new THREE.MeshStandardMaterial({ color, roughness, metalness });
   }
 
-  prop(x, y, z, w, h, d, material, label = "", action = null, range = 2.7) {
+  prop(x, y, z, w, h, d, material, label = "", action = null, range = 2.7, solid = false) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     this.scene.add(mesh);
+    if (solid) this.collision.addBox(x, z, w, d, "prop");
     if (action) this.interaction.register(mesh, label, action, range);
     return mesh;
   }
@@ -100,9 +101,9 @@ export class Game {
     const red = this.material(0x963c33, 0.65, 0.2);
 
     // Maintenance workshop.
-    this.prop(-9.2, 0.95, 8, 2.7, 0.14, 1.15, rust);
-    for (const x of [-10.3, -8.1]) for (const z of [7.55, 8.45]) this.prop(x, 0.46, z, 0.12, 0.9, 0.12, metal);
-    this.prop(-11.2, 1.25, 11.1, 1, 2.5, 0.85, metal);
+    this.prop(-9.2, 0.95, 8, 2.7, 0.14, 1.15, rust, "", null, 2.7, true);
+    for (const x of [-10.3, -8.1]) for (const z of [7.55, 8.45]) this.prop(x, 0.46, z, 0.12, 0.9, 0.12, metal, "", null, 2.7, true);
+    this.prop(-11.2, 1.25, 11.1, 1, 2.5, 0.85, metal, "", null, 2.7, true);
     const fuse = this.prop(-9.1, 1.13, 7.65, 0.18, 0.18, 0.55, yellow, "TAKE CERAMIC FUSE", () => {
       if (this.state.fuse) return;
       this.state.fuse = true;
@@ -116,8 +117,8 @@ export class Game {
       this.note("MAINTENANCE — RELAY ORDER", "AUXILIARY RELAY TEST\n\nBOTTOM  →  TOP  →  MIDDLE\n\nDo not bridge the contacts. The sequence must be entered cleanly."));
     
     // Archive.
-    this.prop(9.2, 0.95, 8, 2.7, 0.14, 1.15, rust);
-    this.prop(11.4, 1.5, 10.8, 0.45, 3, 3.4, metal);
+    this.prop(9.2, 0.95, 8, 2.7, 0.14, 1.15, rust, "", null, 2.7, true);
+    this.prop(11.4, 1.5, 10.8, 0.45, 3, 3.4, metal, "", null, 2.7, true);
     const card = this.prop(9.1, 1.1, 7.65, 0.38, 0.035, 0.56, blue, "TAKE ACCESS CARD", () => {
       if (this.state.card) return;
       this.state.card = true;
@@ -131,8 +132,8 @@ export class Game {
       this.note("SHIFT NOTE — 02:14", "The auxiliary generator is in the west service room. It needs a ceramic fuse. The exit lock still accepts the old blue access cards.\n\nDo not follow the knocking. The pipes do not knock back."));
 
     // Generator chamber.
-    this.prop(-9.5, 1.25, -9, 3.1, 2.5, 2.2, metal);
-    this.prop(-9.5, 2.56, -9, 1.35, 0.18, 1.2, rust);
+    this.prop(-9.5, 1.25, -9, 3.1, 2.5, 2.2, metal, "", null, 2.7, true);
+    this.prop(-9.5, 2.56, -9, 1.35, 0.18, 1.2, rust, "", null, 2.7, true);
     const panel = this.prop(-4.55, 1.55, -9, 0.14, 1.45, 1.5, dark, "INSERT FUSE", () => this.useGenerator());
     const socket = this.prop(-4.42, 1.62, -9, 0.06, 0.28, 0.24, red);
     this.relayMeshes = ["bottom", "top", "middle"].map((name, index) =>
@@ -142,7 +143,7 @@ export class Game {
     this.generatorPanel = panel;
 
     // Observation room: optional recording.
-    this.prop(9.4, 1, -11.3, 3.5, 0.12, 1.1, metal);
+    this.prop(9.4, 1, -11.3, 3.5, 0.12, 1.1, metal, "", null, 2.7, true);
     for (let i = 0; i < 3; i++) this.prop(8.4 + i * 1, 1.75, -11.5, 0.78, 0.62, 0.12, dark);
     const recorder = this.prop(10.9, 1.15, -10.9, 0.5, 0.18, 0.34, rust, "PLAY RECOVERED RECORDING", () => {
       this.state.recording = true;
