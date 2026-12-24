@@ -32,6 +32,20 @@ export class CollisionWorld {
     return false;
   }
 
+  hasLineOfSight(from, to, sampleStep = 0.2) {
+    const distance = Math.hypot(to.x - from.x, to.z - from.z);
+    const samples = Math.max(2, Math.ceil(distance / sampleStep));
+    for (let i = 1; i < samples; i++) {
+      const t = i / samples;
+      if (this.collidesCircle(
+        from.x + (to.x - from.x) * t,
+        from.z + (to.z - from.z) * t,
+        0.045
+      )) return false;
+    }
+    return true;
+  }
+
   moveCircle(position, dx, dz, radius = 0.32) {
     const next = { x: position.x, z: position.z };
     if (!this.collidesCircle(next.x + dx, next.z, radius)) next.x += dx;
