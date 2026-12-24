@@ -20,7 +20,8 @@ export class Game {
     this.camera = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 0.08, 110);
     this.camera.rotation.order = "YXZ";
     this.camera.userData.canvas = canvas;
-    const lowPowerDevice = matchMedia("(pointer: coarse)").matches;
+    this.lowPowerDevice = matchMedia("(pointer: coarse)").matches;
+    const lowPowerDevice = this.lowPowerDevice;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: !lowPowerDevice,
@@ -444,7 +445,7 @@ export class Game {
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth, innerHeight);
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.lowPowerDevice ? 1 : 1.35));
   }
 
   run() {
