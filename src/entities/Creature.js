@@ -16,8 +16,10 @@ export class Creature {
     this.mixer = null;
     this.actions = {};
     this.currentAction = null;
-    this.group = this.createPlaceholder();
-    this.placeholder = this.group;
+    this.group = new THREE.Group();
+    this.scene.add(this.group);
+    this.placeholder = this.createPlaceholder();
+    this.group.add(this.placeholder);
     this.group.position.set(this.position.x, 0, this.position.z);
     this.group.visible = false;
     if (this.assets) this.loadBlueprint();
@@ -40,7 +42,6 @@ export class Creature {
       eye.position.set(x, 2.22, -0.3);
       group.add(eye);
     }
-    this.scene.add(group);
     return group;
   }
 
