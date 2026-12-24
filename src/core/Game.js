@@ -351,7 +351,11 @@ export class Game {
     this.updateFlashlight();
     this.interaction.update();
     if (this.state.power) {
-      this.creature.update(dt, this.player.position);
+      this.creature.update(dt, {
+        position: this.player.position,
+        moving: this.player.moving,
+        sprinting: this.player.sprinting
+      });
       if (this.creature.distanceTo(this.player.position) < 1.2 &&
           this.collision.hasLineOfSight(this.creature.position, this.player.position)) this.finish(false);
     }
