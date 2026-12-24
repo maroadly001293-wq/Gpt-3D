@@ -6,7 +6,7 @@ test("movement stops at solid geometry", () => {
   const world = new CollisionWorld({ minX: -10, maxX: 10, minZ: -10, maxZ: 10 });
   world.addBox(0, 0, 0.4, 8, "wall");
   const result = world.moveCircle({ x: -1, z: 0 }, 1.5, 0, 0.3);
-  assert.equal(result.x, -1);
+  assert.ok(result.x < -0.5 && result.x > -0.7, "player should stop just before the wall");
   assert.equal(result.z, 0);
 });
 
@@ -14,7 +14,7 @@ test("movement slides along a wall instead of freezing", () => {
   const world = new CollisionWorld({ minX: -10, maxX: 10, minZ: -10, maxZ: 10 });
   world.addBox(0, 0, 0.4, 8, "wall");
   const result = world.moveCircle({ x: -1, z: 0 }, 1.5, 1, 0.3);
-  assert.equal(result.x, -1);
+  assert.ok(result.x < -0.5 && result.x > -0.7, "player should stop just before the wall");
   assert.equal(result.z, 1);
 });
 
