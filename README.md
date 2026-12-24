@@ -26,7 +26,7 @@ The active reconstruction is developed on `rebuild/real-vertical-slice`. The `ma
 ### Controls
 
 - Desktop: WASD to move, mouse to look, E to interact, F to toggle the lamp, Shift to run, Esc to pause.
-- Touch: left pad to move, drag the right side to look, USE to interact, LAMP to toggle the flashlight.
+- Touch: left pad to move, drag the right side to look, hold RUN to sprint, USE to interact, LAMP to toggle the flashlight.
 
 ### Gameplay route
 
