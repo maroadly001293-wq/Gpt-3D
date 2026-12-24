@@ -42,8 +42,10 @@ export class CreatureBrain {
 
     if (this.memoryRemaining > 0 && this.lastKnownPosition) {
       this.memoryRemaining = Math.max(0, this.memoryRemaining - dt);
-      this.state = "search";
-      return this.intent(this.lastKnownPosition, 0.68, "walk");
+      if (this.memoryRemaining > 0) {
+        this.state = "search";
+        return this.intent(this.lastKnownPosition, 0.68, "walk");
+      }
     }
 
     this.state = "idle";
