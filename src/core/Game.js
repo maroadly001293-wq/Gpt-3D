@@ -290,6 +290,17 @@ export class Game {
     const stop = () => { moveId = null; knob.style.transform = "translate(0,0)"; this.input.setMoveTouch(0,0); };
     pad.addEventListener("pointerup", stop); pad.addEventListener("pointercancel", stop);
 
+    const sprint = el("sprint-mobile");
+    const setSprint = active => this.input.setSprintTouch(active);
+    sprint.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      sprint.setPointerCapture(event.pointerId);
+      setSprint(true);
+    });
+    for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      sprint.addEventListener(eventName, () => setSprint(false));
+    }
+
     const look = el("look-pad");
     let lookId = null, lastX = 0, lastY = 0;
     look.addEventListener("pointerdown", e => { lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(lookId); });
