@@ -7,6 +7,7 @@ import { Input } from "./Input.js";
 import { Creature } from "../entities/Creature.js";
 import { Interaction } from "./Interaction.js";
 import { AudioSystem } from "./Audio.js";
+import { AssetLoader } from "./AssetLoader.js";
 
 const el = id => document.getElementById(id);
 
@@ -32,6 +33,7 @@ export class Game {
     this.input = new Input(canvas);
     this.player = new Player(this.camera, this.collision, LEVEL.playerSpawn, this.input);
     this.audio = new AudioSystem();
+    this.assets = new AssetLoader();
     this.state = {
       started: false, paused: false, ended: false,
       card: false, fuse: false, fuseInstalled: false,
@@ -40,7 +42,7 @@ export class Game {
     };
     this.interaction = new Interaction(this.camera, this.collision, label => { el("prompt").textContent = label ? "[ E ]  " + label : ""; });
     this.buildProps();
-    this.creature = new Creature(this.scene, this.collision, { x: 0, z: -17 });
+    this.creature = new Creature(this.scene, this.collision, { x: 0, z: -17 }, this.assets);
     this.buildLighting();
     this.bindUI();
     this.bindTouch();
