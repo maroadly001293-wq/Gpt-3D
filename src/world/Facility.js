@@ -26,7 +26,10 @@ export class Facility {
   wallAlongX(room, z, openingDoors) {
     const t = LEVEL.wallThickness, h = LEVEL.wallHeight;
     const left = room.x - room.width / 2, right = room.x + room.width / 2;
-    const spans = openingDoors.map(d => [d.at - d.width / 2, d.at + d.width / 2]).sort((a,b)=>a[0]-b[0]);
+    const spans = openingDoors
+      .map(d => [Math.max(left, d.at - d.width / 2), Math.min(right, d.at + d.width / 2)])
+      .filter(([a,b]) => b > a)
+      .sort((a,b)=>a[0]-b[0]);
     let cursor = left;
     for (const [a,b] of spans) {
       if (a > cursor) this.box((cursor+a)/2,h/2,z,a-cursor,h,t,this.materials.wall,true);
@@ -38,7 +41,10 @@ export class Facility {
   wallAlongZ(room, x, openingDoors) {
     const t = LEVEL.wallThickness, h = LEVEL.wallHeight;
     const top = room.z - room.depth / 2, bottom = room.z + room.depth / 2;
-    const spans = openingDoors.map(d => [d.at - d.width / 2, d.at + d.width / 2]).sort((a,b)=>a[0]-b[0]);
+    const spans = openingDoors
+      .map(d => [Math.max(top, d.at - d.width / 2), Math.min(bottom, d.at + d.width / 2)])
+      .filter(([a,b]) => b > a)
+      .sort((a,b)=>a[0]-b[0]);
     let cursor = top;
     for (const [a,b] of spans) {
       if (a > cursor) this.box(x,h/2,(cursor+a)/2,t,h,a-cursor,this.materials.wall,true);
