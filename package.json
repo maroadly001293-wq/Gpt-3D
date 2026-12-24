@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check && node scripts/validate-level.mjs"
+    "check": "find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check && node scripts/validate-level.mjs && node --test scripts/*.test.mjs"
   }
 }
