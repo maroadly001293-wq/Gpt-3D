@@ -38,7 +38,7 @@ export class Game {
       relayStep: 0, power: false, doorOpen: false, recording: false,
       lampOn: true, messageTime: 0, stepTime: 0, elapsed: 0
     };
-    this.interaction = new Interaction(this.camera, label => { el("prompt").textContent = label ? "[ E ]  " + label : ""; });
+    this.interaction = new Interaction(this.camera, this.collision, label => { el("prompt").textContent = label ? "[ E ]  " + label : ""; });
     this.buildProps();
     this.creature = new Creature(this.scene, this.collision, { x: 0, z: -17 });
     this.buildLighting();
