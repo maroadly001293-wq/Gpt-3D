@@ -53,8 +53,19 @@ export class CollisionWorld {
 
   moveCircle(position, dx, dz, radius = 0.32) {
     const next = { x: position.x, z: position.z };
-    if (!this.collidesCircle(next.x + dx, next.z, radius)) next.x += dx;
-    if (!this.collidesCircle(next.x, next.z + dz, radius)) next.z += dz;
+    const maxStep = Math.max(0.05, radius * 0.4);
+    const stepsX = Math.max(1, Math.ceil(Math.abs(dx) / maxStep));
+    const stepX = dx / stepsX;
+    for (let i = 0; i < stepsX; i++) {
+      if (this.collidesCircle(next.x + stepX, next.z, radius)) break;
+      next.x += stepX;
+    }
+    const stepsZ = Math.max(1, Math.ceil(Math.abs(dz) / maxStep));
+    const stepZ = dz / stepsZ;
+    for (let i = 0; i < stepsZ; i++) {
+      if (this.collidesCircle(next.x, next.z + stepZ, radius)) break;
+      next.z += stepZ;
+    }
     return next;
   }
 
