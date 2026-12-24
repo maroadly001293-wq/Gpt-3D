@@ -131,12 +131,13 @@ export class Game {
     // Generator chamber.
     this.prop(-9.5, 1.25, -9, 3.1, 2.5, 2.2, metal);
     this.prop(-9.5, 2.56, -9, 1.35, 0.18, 1.2, rust);
-    const panel = this.prop(-7.25, 1.55, -7.3, 0.18, 1.35, 1.4, dark, "INSERT FUSE / OPERATE RELAYS", () => this.useGenerator());
-    const socket = this.prop(-7.13, 1.62, -7.3, 0.06, 0.28, 0.24, red);
+    const panel = this.prop(-4.55, 1.55, -9, 0.14, 1.45, 1.5, dark, "INSERT FUSE", () => this.useGenerator());
+    const socket = this.prop(-4.42, 1.62, -9, 0.06, 0.28, 0.24, red);
     this.relayMeshes = ["bottom", "top", "middle"].map((name, index) =>
-      this.prop(-7.12, 1.05 + index * 0.48, -7.3, 0.07, 0.22, 0.23, red, "SET " + name.toUpperCase() + " RELAY", () => this.setRelay(name))
+      this.prop(-4.35, 1.05 + index * 0.48, -9, 0.07, 0.22, 0.23, red, "SET " + name.toUpperCase() + " RELAY", () => this.setRelay(name))
     );
     this.generatorSocket = socket;
+    this.generatorPanel = panel;
 
     // Observation room: optional recording.
     this.prop(9.4, 1, -11.3, 3.5, 0.12, 1.1, metal);
