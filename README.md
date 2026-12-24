@@ -11,6 +11,7 @@ The active reconstruction is developed on `rebuild/real-vertical-slice`. The `ma
 - `src/main.js` — application entry point
 - `src/core/Game.js` — game state, systems and lifecycle
 - `legacy/prototype-game.js` — archived original single-file prototype
+- `src/core/Input.js` — keyboard, pointer and touch input
 - `src/core/Interaction.js` — raycast interaction
 - `src/core/Audio.js` — procedural audio fallback
 - `src/world/Facility.js` — room geometry and door openings
@@ -32,7 +33,7 @@ Find the access card and ceramic fuse, install the fuse, solve the three-relay s
 
 ## Validation
 
-Every push to `rebuild/**` runs JavaScript syntax checks and verifies local module import paths. This is an automated code check, not a substitute for a real browser playtest.
+Run `npm run check` to validate JavaScript syntax, facility doorway cuts, navigation graph connectivity, and local module paths. Every push to `rebuild/**` runs the same checks in GitHub Actions. These checks do not replace a real browser playtest.
 
 ## Asset intake
 
