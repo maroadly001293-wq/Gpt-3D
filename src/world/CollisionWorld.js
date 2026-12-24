@@ -1,0 +1,77 @@
+export class CollisionWorld {
+  constructor(bounds) {
+    this.bounds = bounds;
+    this.solids = [];
+    this.graph = new Map();
+    this.nodePositions = new Map();
+  }
+
+  addBox(x, z, width, depth, tag = "wall") {
+    this.solids.push({
+      minX: x - width / 2, maxX: x + width / 2,
+      minZ: z - depth / 2, maxZ: z + depth / 2, tag
+    });
+  }
+
+  collidesCircle(x, z, radius = 0.32) {
+    const b = this.bounds;
+    if (x - radius < b.minX || x + radius > b.maxX ||
+        z - radius < b.minZ || z + radius > b.maxZ) return true;
+
+    for (const s of this.solids) {
+      const px = Math.max(s.minX, Math.min(x, s.maxX));
+      const pz = Math.max(s.minZ, Math.min(z, s.maxZ));
+      const dx = x - px, dz = z - pz;
+      if (dx * dx + dz * dz < radius * radius) return true;
+    }
+    return false;
+  }
+
+  moveCircle(position, dx, dz, radius = 0.32) {
+    const next = { x: position.x, z: position.z };
+    if (!this.collidesCircle(next.x + dx, next.z, radius)) next.x += dx;
+    if (!this.collidesCircle(next.x, next.z + dz, radius)) next.z += dz;
+    return next;
+  }
+
+  setNavigation(nodes, edges) {
+    this.graph.clear();
+    this.nodePositions.clear();
+    for (const [id, x, z] of nodes) {
+      this.nodePositions.set(id, { x, z });
+      this.graph.set(id, []);
+    }
+    for (const [a, b] of edges) {
+      if (!this.graph.has(a) || !this.graph.has(b)) continue;
+      this.graph.get(a).push(b);
+      this.graph.get(b).push(a);
+    }
+  }
+
+  nearestNode(position) {
+    let best = null, bestDistance = Infinity;
+    for (const [id, p] of this.nodePositions) {
+      const d = (p.x - position.x) ** 2 + (p.z - position.z) ** 2;
+      if (d < bestDistance) { best = id; bestDistance = d; }
+    }
+    return best;
+  }
+
+  findPath(fromPosition, toPosition) {
+    const start = this.nearestNode(fromPosition);
+    const goal = this.nearestNode(toPosition);
+    if (!start || !goal) return [];
+    const queue = [start], previous = new Map([[start, null]]);
+    while (queue.length) {
+      const current = queue.shift();
+      if (current === goal) break;
+      for (const next of this.graph.get(current) || []) {
+        if (!previous.has(next)) { previous.set(next, current); queue.push(next); }
+      }
+    }
+    if (!previous.has(goal)) return [];
+    const path = [];
+    for (let at = goal; at; at = previous.get(at)) path.push(this.nodePositions.get(at));
+    return path.reverse();
+  }
+}
