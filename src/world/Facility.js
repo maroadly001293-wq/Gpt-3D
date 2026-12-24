@@ -61,11 +61,49 @@ export class Facility {
   }
 
   addIndustrialDetails() {
-    for (let z=-18; z<=14; z+=4) {
-      this.box(0,4.45,z,5.5,0.12,0.18,this.materials.trim);
-      const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.045,0.22),new THREE.MeshBasicMaterial({color:z%8===0?0xc5c9b9:0x827f69}));
+    const pipeMaterial = new THREE.MeshStandardMaterial({ color: 0x66706c, metalness: 0.72, roughness: 0.48 });
+    const darkPipe = new THREE.MeshStandardMaterial({ color: 0x252d2d, metalness: 0.62, roughness: 0.7 });
+    const addPipe = (x, y, z, length, radius = 0.075, material = pipeMaterial) => {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 10), material);
+      pipe.rotation.x = Math.PI / 2;
+      pipe.position.set(x, y, z);
+      pipe.castShadow = true;
+      this.scene.add(pipe);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.22, radius * 1.22, 0.1, 10), this.materials.trim);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(x, y, z);
+      this.scene.add(collar);
+    };
+
+    // Repeating overhead braces and service conduits make the main spine readable.
+    for (let z = 14; z >= -38; z -= 6) {
+      this.box(0,4.38,z,5.55,0.13,0.2,this.materials.trim);
+      const lamp = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15,0.045,0.22),
+        new THREE.MeshBasicMaterial({ color: z % 12 === 0 ? 0xc5c9b9 : 0x827f69 })
+      );
       lamp.position.set(0,4.25,z);
       this.scene.add(lamp);
+    }
+    for (const x of [-2.55, 2.55]) {
+      for (let z = 12; z >= -36; z -= 8) {
+        addPipe(x, 3.62, z, 7.6, 0.065, x < 0 ? pipeMaterial : darkPipe);
+        this.box(x,3.25,z,0.08,0.08,0.16,this.materials.trim);
+      }
+    }
+
+    // Floor service grates and drain channels.
+    for (let z = 11; z >= -35; z -= 8) {
+      this.box(0,-0.012,z,1.45,0.024,0.72,darkPipe);
+      for (let x = -0.55; x <= 0.56; x += 0.22) {
+        this.box(x,0.004,z,0.035,0.012,0.62,this.materials.trim);
+      }
+    }
+
+    // Utility wall cabinets in side rooms; these remain visual dressing only.
+    for (const [x,z] of [[-11.65,3.2],[-11.65,-11.8],[11.65,3.2],[11.65,-11.8]]) {
+      this.box(x,1.75,z,0.28,1.35,0.72,darkPipe);
+      this.box(x + (x < 0 ? 0.16 : -0.16),1.78,z,0.035,0.82,0.5,this.materials.trim);
     }
   }
 }
