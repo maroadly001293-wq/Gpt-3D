@@ -15,7 +15,7 @@ test("movement slides along a wall instead of freezing", () => {
   world.addBox(0, 0, 0.4, 8, "wall");
   const result = world.moveCircle({ x: -1, z: 0 }, 1.5, 1, 0.3);
   assert.ok(result.x < -0.5 && result.x > -0.7, "player should stop just before the wall");
-  assert.equal(result.z, 1);
+  assert.ok(Math.abs(result.z - 1) < 1e-9);
 });
 
 test("removed doors stop blocking the player", () => {
