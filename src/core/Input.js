@@ -3,6 +3,7 @@ export class Input {
     this.canvas = canvas;
     this.keys = new Set();
     this.moveTouch = { x: 0, y: 0 };
+    this.sprintTouch = false;
     this.lookDelta = { x: 0, y: 0 };
     window.addEventListener("keydown", event => this.keys.add(event.code));
     window.addEventListener("keyup", event => this.keys.delete(event.code));
@@ -17,6 +18,10 @@ export class Input {
   setMoveTouch(x, y) {
     this.moveTouch.x = x;
     this.moveTouch.y = y;
+  }
+
+  setSprintTouch(active) {
+    this.sprintTouch = !!active;
   }
 
   addTouchLook(dx, dy) {
@@ -34,6 +39,7 @@ export class Input {
   reset() {
     this.keys.clear();
     this.moveTouch.x = this.moveTouch.y = 0;
+    this.sprintTouch = false;
     this.lookDelta.x = this.lookDelta.y = 0;
   }
 }
