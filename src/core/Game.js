@@ -362,7 +362,7 @@ export class Game {
     }
     this.state.stepTime -= dt;
     if (this.player.moving && this.state.stepTime <= 0) {
-      this.audio.tone(58 + Math.random() * 18, 0.05, "triangle", 0.018);
+      this.audio.footstep(this.player.sprinting);
       this.state.stepTime = this.player.sprinting ? 0.28 : 0.43;
     }
     this.state.elapsed += dt;
