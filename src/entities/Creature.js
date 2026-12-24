@@ -1,9 +1,10 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 export class Creature {
-  constructor(scene, collision, start = { x: 0, z: -8 }) {
+  constructor(scene, collision, start = { x: 0, z: -8 }, assets = null) {
     this.scene = scene;
     this.collision = collision;
+    this.assets = assets;
     this.position = { x: start.x, z: start.z };
     this.speed = 1.2;
     this.active = false;
@@ -12,9 +13,14 @@ export class Creature {
     this.pathIndex = 0;
     this.lastKnownPosition = { ...start };
     this.memoryTimer = 0;
+    this.mixer = null;
+    this.actions = {};
+    this.currentAction = null;
     this.group = this.createPlaceholder();
+    this.placeholder = this.group;
     this.group.position.set(this.position.x, 0, this.position.z);
     this.group.visible = false;
+    if (this.assets) this.loadBlueprint();
   }
 
   createPlaceholder() {
@@ -38,13 +44,63 @@ export class Creature {
     return group;
   }
 
+  async loadBlueprint() {
+    const gltf = await this.assets.loadOptionalGLB("./assets/models/creature.glb");
+    if (!gltf || !gltf.scene) return;
+
+    const model = gltf.scene;
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    if (size.y > 0) model.scale.setScalar(2.2 / size.y);
+    bounds.setFromObject(model);
+    const center = bounds.getCenter(new THREE.Vector3());
+    model.position.x -= center.x;
+    model.position.z -= center.z;
+    model.position.y -= bounds.min.y;
+
+    model.traverse(object => {
+      if (!object.isMesh) return;
+      object.castShadow = true;
+      object.receiveShadow = true;
+    });
+
+    this.group.add(model);
+    this.placeholder.traverse(object => {
+      if (!object.isMesh) return;
+      object.geometry.dispose();
+      if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
+      else object.material.dispose();
+    });
+    this.group.remove(this.placeholder);
+
+    if (gltf.animations?.length) {
+      this.mixer = new THREE.AnimationMixer(model);
+      for (const clip of gltf.animations) this.actions[clip.name.toLowerCase()] = this.mixer.clipAction(clip);
+    }
+  }
+
+  playAnimation(state) {
+    const names = Object.keys(this.actions);
+    if (!names.length) return;
+    const key = names.find(name => name.includes(state)) || (state === "walk" ? names[0] : null);
+    if (!key) return;
+    const next = this.actions[key];
+    if (this.currentAction === next) return;
+    this.currentAction?.fadeOut(0.18);
+    next.reset().fadeIn(0.18).play();
+    this.currentAction = next;
+  }
+
   awaken() {
     this.active = true;
     this.group.visible = true;
+    this.playAnimation("idle");
   }
 
   update(dt, player) {
     if (!this.active) return;
+    this.mixer?.update(dt);
+
     const target = player.position || player;
     const distance = this.distanceTo(target);
     const visible = distance <= 18 && this.collision.hasLineOfSight(this.position, target);
@@ -61,6 +117,7 @@ export class Creature {
     if (this.memoryTimer <= 0) {
       this.path = [];
       this.pathIndex = 0;
+      this.playAnimation("idle");
       return;
     }
 
@@ -70,7 +127,10 @@ export class Creature {
       this.pathIndex = Math.min(1, this.path.length - 1);
       this.repathTimer = 0.8;
     }
-    if (!this.path.length) return;
+    if (!this.path.length) {
+      this.playAnimation("idle");
+      return;
+    }
 
     const waypoint = this.path[this.pathIndex];
     if (!waypoint) return;
@@ -87,7 +147,8 @@ export class Creature {
     this.position.x = next.x;
     this.position.z = next.z;
     this.group.position.set(this.position.x, 0, this.position.z);
-    this.group.rotation.y = Math.atan2(dx, dz);
+    this.group.rotation.y = Math.atan2(-dx, -dz);
+    this.playAnimation(this.distanceTo(this.lastKnownPosition) < 4 ? "run" : "walk");
   }
 
   distanceTo(target) {
